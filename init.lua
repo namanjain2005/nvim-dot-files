@@ -7,6 +7,12 @@
 vim.g.mapleader = " "
 vim.g.maplocalleader = "\\"
 
+-- Keep user-installed language servers available to GUI and terminal sessions.
+local user_bin = vim.fn.expand("~/.local/bin")
+if not vim.env.PATH:find(user_bin, 1, true) then
+  vim.env.PATH = user_bin .. ":" .. vim.env.PATH
+end
+
 require("config.options")
 require("config.keymaps")
 require("config.diagnostics")

@@ -126,6 +126,18 @@ vim.api.nvim_create_autocmd("LspAttach", {
     bufmap("gD", vim.lsp.buf.declaration, "Go to declaration")
     bufmap("gy", vim.lsp.buf.type_definition, "Go to type definition")
     bufmap("gI", vim.lsp.buf.implementation, "Go to implementation")
+    bufmap("gri", function()
+      local params = vim.lsp.util.make_position_params(0, client.offset_encoding)
+      client:request("textDocument/implementation", params, function(err, result)
+        if err or not result or (vim.islist(result) and #result == 0) then
+          vim.lsp.buf.definition()
+          return
+        end
+
+        local location = vim.islist(result) and result[1] or result
+        vim.lsp.util.jump_to_location(location, client.offset_encoding)
+      end, bufnr)
+    end, "Go to implementation")
     bufmap("<C-]>", vim.lsp.buf.definition, "Go to definition")
 
     if client:supports_method("textDocument/documentHighlight", bufnr) then
